@@ -3,7 +3,6 @@
 Static portfolio website for DHINAGAR S J.
 
 - **Live site:** https://raventechbase.github.io/
-- **Interactive lab:** https://raventechbase.github.io/simulation.html
 - **TETROX source:** https://github.com/RaventechBase/Tetrox
 - **Obstacle-avoiding robot:** https://github.com/RaventechBase/obstacle-avoiding-robot
 

@@ -99,6 +99,7 @@ h1 span { color: var(--lime); }
 .tag { padding: 5px 8px; border-radius: 5px; background: #e8edf4; color: #33415a; font: 9px var(--mono); }
 .project-link { display: inline-flex; align-items: center; gap: 8px; margin-top: 22px; color: var(--lime); font-size: 12px; font-weight: 650; text-decoration: none; }
 .project-link:hover { color: #1946c8; }
+.project-link + .project-link { margin-top: 9px; }
 .skills-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 11px; }
 .skill-group { padding: 17px; border: 1px solid var(--line); border-radius: 9px; background: var(--surface); }
 .skill-group h3 { margin: 0 0 11px; color: var(--mint); font: 10px var(--mono); letter-spacing: .06em; text-transform: uppercase; }
@@ -212,6 +213,7 @@ footer a:hover { color: var(--lime); }
           <h3>TETROX</h3>
           <p>A multimodal robotic assistant that combines voice commands, gesture recognition, computer vision, and a robotic arm for pick-and-place tasks.</p>
           <div class="tag-list"><span class="tag">Python</span><span class="tag">YOLOv8</span><span class="tag">OpenCV</span><span class="tag">Raspberry Pi</span><span class="tag">IKPy</span><span class="tag">Redis</span></div>
+          <a class="project-link" href="simulation.html">Try the live demo <span aria-hidden="true">↗</span></a>
           <a class="project-link" href="https://github.com/RaventechBase/Tetrox" target="_blank" rel="noreferrer">View repository <span aria-hidden="true">↗</span></a>
         </article>
         <article class="project-card">

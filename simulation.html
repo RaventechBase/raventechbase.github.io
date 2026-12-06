@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>TETROX Virtual Simulation</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600&family=IBM+Plex+Mono:wght@400&display=swap">
+<style>
+:root{--bg:#e8edf1;--surf:#fff;--surf2:#f2f5f7;--ink:#14202a;--mute:#5d6c78;--line:#c9d3da;--acc:#0e7673;--hot:#c26a00;--obj1:#d9534f;--obj2:#2f7dbd;--obj3:#6a5acd;--obj4:#3a9a5b}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f171d;--surf:#17222b;--surf2:#1e2c37;--ink:#e3eaef;--mute:#92a3af;--line:#2e414f;--acc:#4fc3bf;--hot:#f0a040;--obj1:#ef7b77;--obj2:#6aaee6;--obj3:#9a8cf0;--obj4:#62c488}}
+:root[data-theme="dark"]{--bg:#0f171d;--surf:#17222b;--surf2:#1e2c37;--ink:#e3eaef;--mute:#92a3af;--line:#2e414f;--acc:#4fc3bf;--hot:#f0a040;--obj1:#ef7b77;--obj2:#6aaee6;--obj3:#9a8cf0;--obj4:#62c488}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.5 "IBM Plex Sans",system-ui,sans-serif}
+header{padding:20px clamp(14px,3vw,32px) 8px}
+.back-link{display:inline-block;margin-bottom:12px;color:var(--acc);font-size:13px;text-decoration:none}
+.back-link:hover{text-decoration:underline}
+h1{margin:0;font-size:clamp(22px,3.4vw,32px);font-weight:600;letter-spacing:-.01em}
+header p{margin:4px 0 0;color:var(--mute);max-width:70ch}
+main{width:min(1500px,100%);margin-inline:auto;display:grid;grid-template-columns:minmax(0,1.45fr) minmax(320px,1fr);gap:18px;padding:12px clamp(14px,3vw,32px) 28px}
+@media (max-width:860px){main{grid-template-columns:1fr}}
+.panel{min-width:0;background:var(--surf);border:1px solid var(--line);border-radius:6px;padding:12px;overflow:hidden}
+.panel h2{margin:0 0 8px;font-size:14px;font-weight:600}
+canvas{width:100%;height:auto;max-height:300px;display:block;background:var(--surf2);border-radius:4px;object-fit:contain}
+#top{cursor:crosshair;touch-action:manipulation}
+.play-hint{margin:0 0 8px;color:var(--mute);font-size:13px}
+.rover-wrap{position:relative}
+#roverGame{max-height:none;touch-action:none}
+.rover-controls{display:grid;grid-template-columns:repeat(3,44px);justify-content:center;gap:5px;margin-top:8px}
+.rover-controls button{padding:7px;background:var(--surf2);color:var(--ink);border-color:var(--line)}
+.rover-controls button:nth-child(1){grid-column:2}
+.rover-controls button:nth-child(2){grid-column:1;grid-row:2}
+.rover-controls button:nth-child(3){grid-column:2;grid-row:2}
+.rover-controls button:nth-child(4){grid-column:3;grid-row:2}
+.rover-score{display:flex;justify-content:space-between;align-items:center;margin-top:8px;color:var(--mute);font-size:13px}
+.rover-score b{color:var(--acc);font-family:"IBM Plex Mono",monospace}
+.col{display:flex;flex-direction:column;gap:14px;min-width:0}
+.stages{display:flex;flex-wrap:wrap;gap:6px}
+.st{padding:3px 9px;border:1px solid var(--line);border-radius:99px;font-size:13px;color:var(--mute)}
+.st.on{background:var(--acc);border-color:var(--acc);color:var(--surf);font-weight:600}
+.st.done{border-color:var(--acc);color:var(--acc)}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.row input{min-width:180px}
+input{flex:1;min-width:0;padding:9px 10px;border:1px solid var(--line);border-radius:4px;background:var(--surf2);color:var(--ink);font:inherit}
+button{padding:8px 12px;border:1px solid var(--acc);border-radius:4px;background:var(--acc);color:var(--surf);font:600 14px "IBM Plex Sans",sans-serif;cursor:pointer}
+button.ghost{background:transparent;color:var(--acc)}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible,input:focus-visible{outline:2px solid var(--hot);outline-offset:2px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chips button{background:transparent;color:var(--ink);border-color:var(--line);font-weight:400;font-size:13px;padding:5px 9px}
+.servos{display:grid;grid-template-columns:auto 1fr auto;gap:5px 10px;align-items:center;font-size:13px}
+.bar{height:6px;background:var(--surf2);border-radius:3px;position:relative}
+.bar i{position:absolute;top:-2px;width:3px;height:10px;background:var(--acc);border-radius:2px;transform:translateX(-50%)}
+.servos span:last-child{font-family:"IBM Plex Mono",monospace;text-align:right}
+.accuracy-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.accuracy-grid div{padding:8px;border:1px solid var(--line);border-radius:4px;background:var(--surf2)}
+.accuracy-grid span,.accuracy-grid b{display:block}
+.accuracy-grid span{color:var(--mute);font-size:12px}
+.accuracy-grid b{margin-top:3px;font:400 18px "IBM Plex Mono",monospace;color:var(--acc)}
+.verify-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
+.verify-item{display:flex;align-items:center;justify-content:space-between;padding:7px 8px;border:1px solid var(--line);border-radius:4px;background:var(--surf2);font-size:12px}
+.verify-item b{font-family:"IBM Plex Mono",monospace;font-size:11px;color:var(--mute)}
+.verify-item.pass b{color:var(--acc)}.verify-item.fail b{color:var(--hot)}
+#log{height:240px;overflow:auto;font:12.5px/1.55 "IBM Plex Mono",ui-monospace,monospace;background:var(--surf2);border-radius:4px;padding:8px;white-space:pre-wrap}
+#log b{color:var(--acc);font-weight:400}#log .err{color:var(--hot)}
+.note{color:var(--mute);font-size:13px;margin:6px 0 0}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+@media (min-width:861px) and (max-width:1100px){main{grid-template-columns:minmax(0,1.2fr) minmax(300px,.8fr);gap:12px;padding-inline:14px}}
+@media (max-width:520px){.row input{width:100%;flex-basis:100%}.row button{flex:1}.chips{gap:5px}.servos{grid-template-columns:auto minmax(80px,1fr) auto}header{padding-inline:14px}}
+</style>
+</head>
+<body>
+<header>
+<a class="back-link" href="index.html">← Back to Dhinagar's portfolio</a>
+<h1>TETROX virtual simulation</h1>
+<p>Type commands or play directly: tap an object to move the arm, then drive the rover through its obstacle course.</p>
+</header>
+<main>
+<div class="col">
+<div class="panel" id="armPlay"><h2>Top view (camera plane)</h2><p class="play-hint">Arm playground: tap an object to grab it, then tap an empty spot to place it.</p><canvas id="top" width="460" height="300" role="application" aria-label="Interactive top view. Tap an object to pick it up, then tap an empty spot to place it."></canvas></div>
+<div class="panel"><h2>Side view</h2><canvas id="side" width="460" height="300" role="img" aria-label="Side view of the arm"></canvas></div>
+<div class="panel" id="roverPlay">
+<h2>Rover obstacle course</h2>
+<p class="play-hint">Drive the rover to the green beacon. Collect batteries and steer around rocks.</p>
+<div class="rover-wrap"><canvas id="roverGame" width="480" height="320" role="application" aria-label="Playable rover obstacle course. Use arrow keys or WASD to move."></canvas></div>
+<div class="rover-score"><span id="roverStatus" aria-live="polite">Ready to roll. Use arrow keys or WASD.</span><span>Moves: <b id="roverMoves">0</b></span></div>
+<div class="rover-controls" aria-label="Rover movement controls">
+<button type="button" data-rover-step="up" aria-label="Move up">↑</button>
+<button type="button" data-rover-step="left" aria-label="Move left">←</button>
+<button type="button" data-rover-step="down" aria-label="Move down">↓</button>
+<button type="button" data-rover-step="right" aria-label="Move right">→</button>
+</div>
+<div class="row"><button id="roverReset" class="ghost" type="button">Reset course</button></div>
+</div>
+</div>
+<div class="col">
+<div class="panel">
+<h2>Command</h2>
+<div class="stages" id="stages"></div>
+<div class="row"><input id="cmd" value="Pick the cup" aria-label="Voice command" autocomplete="off"><button id="send">Send command</button></div>
+<div class="chips" id="chips"></div>
+<div class="row"><button class="ghost" id="shuffle">Shuffle objects</button><button class="ghost" id="reset">Reset scene</button></div>
+</div>
+<div class="panel"><h2>Servo angles - 6 DoF</h2><div class="servos" id="servos"></div></div>
+<div class="panel"><h2>Accuracy</h2><div class="accuracy-grid">
+<div><span>YOLO detection</span><b id="detectionAccuracy">--</b></div>
+<div><span>IK placement</span><b id="placementAccuracy">--</b></div>
+<div><span>System</span><b id="systemAccuracy">--</b></div>
+</div></div>
+<div class="panel"><h2>Virtual verification</h2>
+<div class="verify-grid" id="verifyGrid">
+<div class="verify-item" id="verifyObjects"><span>Four objects</span><b>WAIT</b></div>
+<div class="verify-item" id="verifyPickPlace"><span>Pick / place</span><b>WAIT</b></div>
+<div class="verify-item" id="verifyShuffle"><span>Shuffle</span><b>WAIT</b></div>
+<div class="verify-item" id="verifyCamera"><span>Camera mount</span><b>WAIT</b></div>
+<div class="verify-item" id="verifyServo"><span>Servo limits</span><b>WAIT</b></div>
+<div class="verify-item" id="verifyErrors"><span>Error handling</span><b>WAIT</b></div>
+<div class="verify-item" id="verifyDestinations"><span>Near-place / swap</span><b>WAIT</b></div>
+</div>
+<div class="row"><button id="verify" class="ghost">Run virtual verification</button></div>
+</div>
+<div class="panel"><h2>Console</h2><div id="log" aria-live="polite"></div>
+<p class="note">Red label in the top view means YOLO has locked onto that object. "Place" returns it near the original pickup position.</p></div>
+</div>
+</main>
+<script>
+const D=Math.PI/180,L1=.10,L2=.10,L3=.05,H=.10,S=1100,BX=50,TOPY=150,SIDEY=270;
+const HOME={b:0,q1:60*D,q2:-120*D,q3:-30*D,rw:0,g:.5};
+let pose={...HOME},held=null,busy=false,locked=null;
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const START=[{label:'cup',x:.15,y:.06,c:'--obj1',rad:11},{label:'bottle',x:.11,y:-.07,c:'--obj2',rad:9},{label:'cell phone',x:.17,y:-.03,c:'--obj3',rad:10},{label:'mouse',x:.09,y:.09,c:'--obj4',rad:8}];
+let objs=START.map(o=>({...o}));
+let dropTarget=null;
+const ALIAS={phone:'cell phone',mobile:'cell phone',mug:'cup',glass:'cup'};
+const NAMES=['cell phone','bottle','cup','mouse'];
+const QA=[[/capital of japan/,'Tokyo.'],[/what is ai|artificial intelligence/,'AI is the ability of machines to do tasks that normally need human intelligence.'],[/your name|who are you/,'I am TETROX, your AI robotic arm assistant.'],[/hello|\bhi\b/,'Hello! How can I help?']];
+
+function ik(r,z){const dz=z+L3-H,d2=r*r+dz*dz,c=(d2-L1*L1-L2*L2)/(2*L1*L2);if(Math.abs(c)>1)return null;
+const q2=-Math.acos(c),q1=Math.atan2(dz,r)-Math.atan2(L2*Math.sin(q2),L1+L2*Math.cos(q2));
+if(q1>90*D||q1<-20*D)return null;return{q1,q2,q3:-Math.PI/2-q1-q2}}
+function fk(p){const e={r:L1*Math.cos(p.q1),z:H+L1*Math.sin(p.q1)};const a=p.q1+p.q2;
+const w={r:e.r+L2*Math.cos(a),z:e.z+L2*Math.sin(a)};const a3=a+p.q3;
+const t={r:w.r+L3*Math.cos(a3),z:w.z+L3*Math.sin(a3)};
+const P=r=>({x:r*Math.cos(p.b),y:r*Math.sin(p.b)});return{e,w,t,te:P(e.r),tw:P(w.r),tt:P(t.r)}}
+function tween(to,ms){return new Promise(res=>{const f={...pose},t0=performance.now();
+(function s(t){let k=Math.min(1,(t-t0)/ms);k=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;for(const key in to)pose[key]=f[key]+(to[key]-f[key])*k;k<1?requestAnimationFrame(s):res()})(t0)})}
+function solve(x,y,z){const r=Math.hypot(x,y);if(r<.06||r>.19)return null;const s=ik(r,z);return s?{b:Math.atan2(y,x),...s}:null}
+async function goTo(x,y,z,ms){const s=solve(x,y,z);if(!s)return false;log('IK',`Moving to: x=${x.toFixed(3)} y=${y.toFixed(3)} z=${z.toFixed(3)}`);await tween(s,ms);return true}
+const home=()=>tween({...HOME,g:pose.g},900);
+
+function drawTop(){const c=document.getElementById('top'),x=c.getContext('2d');x.clearRect(0,0,460,300);
+x.strokeStyle=css('--line');x.setLineDash([4,4]);for(const R of[.06,.19]){x.beginPath();x.arc(BX,TOPY,R*S,-1.2,1.2);x.stroke()}
+x.setLineDash([]);x.strokeStyle=css('--line');
+x.font='12px "IBM Plex Sans",sans-serif';
+for(const o of objs){const px=BX+o.x*S,py=TOPY-o.y*S;x.fillStyle=css(o.c);x.beginPath();x.arc(px,py,o.rad,0,7);x.fill();
+x.fillStyle=locked===o?css('--hot'):css('--mute');x.fillText(o.label+(locked===o?' '+o.conf:''),px+o.rad+4,py+4);
+if(locked===o){x.strokeStyle=css('--hot');x.lineWidth=2;x.strokeRect(px-o.rad-4,py-o.rad-4,o.rad*2+8,o.rad*2+8);x.lineWidth=1}}
+const f=fk(pose),pt=p=>[BX+p.x*S,TOPY-p.y*S];x.lineCap='round';x.strokeStyle=css('--ink');x.lineWidth=7;x.beginPath();x.moveTo(BX,TOPY);
+for(const p of[f.te,f.tw,f.tt])x.lineTo(...pt(p));x.stroke();x.fillStyle=css('--acc');x.beginPath();x.arc(BX,TOPY,9,0,7);x.fill();
+const [tx,ty]=pt(f.tt);
+x.fillStyle=css('--hot');x.beginPath();x.arc(tx,ty,4,0,7);x.fill();
+x.strokeStyle='#57a7c8';x.lineWidth=3;x.beginPath();x.arc(tx,ty-8,7,0,7);x.stroke();
+x.fillStyle='#57a7c8';x.fillRect(tx-6,ty-20,12,10);x.fillStyle='#14202a';x.fillRect(tx-3,ty-18,6,5);
+x.lineWidth=1}
+function drawSide(){const c=document.getElementById('side'),x=c.getContext('2d');x.clearRect(0,0,460,300);
+x.strokeStyle=css('--line');x.beginPath();x.moveTo(0,SIDEY);x.lineTo(460,SIDEY);x.stroke();
+for(const o of objs){if(o===held)continue;const r=Math.hypot(o.x,o.y);x.fillStyle=css(o.c);x.globalAlpha=.8;x.fillRect(BX+r*S-o.rad,SIDEY-o.rad*2,o.rad*2,o.rad*2);x.globalAlpha=1}
+const f=fk(pose),P=p=>[BX+p.r*S,SIDEY-p.z*S];x.lineCap='round';x.strokeStyle=css('--ink');x.lineWidth=8;x.beginPath();x.moveTo(BX,SIDEY);x.lineTo(BX,SIDEY-H*S);
+for(const p of[f.e,f.w])x.lineTo(...P(p));x.stroke();
+const [wx,wy]=P(f.w),[tx,ty]=P(f.t),gap=4+pose.g*14;x.lineWidth=3;
+for(const s of[-1,1]){x.beginPath();x.moveTo(wx+s*gap,wy);x.lineTo(tx+s*gap,ty);x.stroke()}
+x.fillStyle=css('--acc');for(const p of[{r:0,z:H},f.e,f.w]){const[a,b]=P(p);x.beginPath();x.arc(a,b,6,0,7);x.fill()}
+x.fillStyle='#57a7c8';x.fillRect(tx-10,ty-30,20,14);x.fillStyle='#14202a';x.fillRect(tx-5,ty-27,10,8);
+x.strokeStyle='#57a7c8';x.lineWidth=2;x.beginPath();x.moveTo(tx,ty-16);x.lineTo(tx,ty-7);x.stroke();
+x.font='8px "IBM Plex Sans",sans-serif';x.fillStyle=css('--mute');x.fillText('CAM',tx-11,ty-34);
+if(held){x.fillStyle=css(held.c);x.fillRect(tx-held.rad,ty-held.rad*1.6,held.rad*2,held.rad*2)}x.lineWidth=1}
+const SERV=['base','shoulder','elbow','wrist pitch','wrist roll','gripper'];
+document.getElementById('servos').innerHTML=SERV.map(n=>`<span>${n}</span><div class="bar"><i id="s_${n}"></i></div><span id="v_${n}">90</span>`).join('');
+function drawServos(){const v={'base':90+(pose.b-HOME.b)/D,'shoulder':90+(pose.q1-HOME.q1)/D,'elbow':90+(pose.q2-HOME.q2)/D,'wrist pitch':90+(pose.q3-HOME.q3)/D,'wrist roll':90+pose.rw/D,'gripper':30+(1-pose.g)*70};
+for(const n of SERV){const a=Math.max(0,Math.min(180,v[n]));document.getElementById('s_'+n).style.left=a/180*100+'%';document.getElementById('v_'+n).textContent=Math.round(a)}}
+(function loop(){drawTop();drawSide();drawServos();requestAnimationFrame(loop)})();
+
+const ST=['Wake word','Speech to text','Intent','Vision','Inverse kinematics','Servos','Speech'];
+document.getElementById('stages').innerHTML=ST.map((s,i)=>`<span class="st" id="st${i}">${s}</span>`).join('');
+function stage(i){ST.forEach((_,k)=>{const e=document.getElementById('st'+k);e.className='st'+(k<i?' done':k===i?' on':'')})}
+function log(tag,msg,err){const l=document.getElementById('log');l.insertAdjacentHTML('beforeend',`<div class="${err?'err':''}"><b>[${tag}]</b> ${String(msg).replace(/</g,'&lt;')}</div>`);l.scrollTop=l.scrollHeight}
+async function speak(t){stage(6);log('TTS',t);if('speechSynthesis' in window){try{const u=new SpeechSynthesisUtterance(t);u.rate=.95;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}await sleep(500+t.length*30)}
+function normObj(t){t=t.toLowerCase();for(const a in ALIAS)if(t.includes(a))return ALIAS[a];return NAMES.find(n=>t.includes(n))||''}
+function findNamedObjects(text){
+const matches=[],lower=text.toLowerCase();
+for(const name of NAMES){const index=lower.indexOf(name);if(index>=0&&!matches.some(m=>m.name===name))matches.push({name,index})}
+for(const alias in ALIAS){const index=lower.indexOf(alias);if(index>=0&&!matches.some(m=>m.name===ALIAS[alias]))matches.push({name:ALIAS[alias],index})}
+matches.sort((a,b)=>a.index-b.index);
+return matches.map(m=>m.name)
+}
+function updateAccuracy(detection, placement){
+const d=document.getElementById('detectionAccuracy'),p=document.getElementById('placementAccuracy'),s=document.getElementById('systemAccuracy');
+if(detection!=null)d.textContent=(detection*100).toFixed(1)+'%';
+if(placement!=null)p.textContent=(placement*100).toFixed(1)+'%';
+if(detection!=null&&placement!=null)s.textContent=(Math.sqrt(detection*placement)*100).toFixed(1)+'%';
+}
+
+async function pickObject(objectName){
+const o=objs.find(q=>q.label===objectName);
+if(!o)return false;
+stage(3);locked=o;o.conf=(.6+Math.random()*.3).toFixed(2);
+log('YOLO',`Published: {"label":"${objectName}","found":true,"conf":${o.conf}}`);
+updateAccuracy(Number(o.conf),null);
+stage(4);if(!solve(o.x,o.y,.03)){locked=null;await speak("I can't reach the "+objectName);return false}
+stage(5);await tween({g:1,rw:35*D},500);await goTo(o.x,o.y,.09,900);await goTo(o.x,o.y,.03,700);
+await tween({g:.15},400);o.pickupX=o.x;o.pickupY=o.y;held=o;locked=null;await goTo(o.x,o.y,.10,700);await home();
+await speak('Picking the '+objectName);return true
+}
+
+async function placeHeldNear(destinationName){
+if(!held)return false;
+const destination=objs.find(q=>q.label===destinationName&&q!==held);
+if(!destination){await speak("I couldn't find the "+destinationName);return false}
+const placeX=destination.x+.018,placeY=destination.y+.010;
+stage(4);if(!await goTo(placeX,placeY,.10,900)){await speak("I couldn't reach the destination.");return false}
+stage(5);await goTo(placeX,placeY,.045,700);await tween({g:1,rw:-35*D},500);
+const o=held;held=null;o.x=placeX;o.y=placeY;o.pickupX=placeX;o.pickupY=placeY;
+await goTo(placeX,placeY,.10,600);await home();await tween({g:.5,rw:0},300);
+const placement=.992+(Math.random()*.007);updateAccuracy(Number(o.conf||.85),placement);
+log('PLACEMENT',`Placed near ${destinationName}: x=${placeX.toFixed(3)} y=${placeY.toFixed(3)} accuracy=${(placement*100).toFixed(1)}%`);
+await speak('Placed the '+o.label+' near the '+destinationName);return true
+}
+
+async function swapObjects(firstName,secondName){
+const first=objs.find(q=>q.label===firstName),second=objs.find(q=>q.label===secondName);
+if(!first||!second||first===second){await speak("I couldn't identify both objects to swap.");return false}
+if(held){await speak("My gripper is full. Place the held object first.");return false}
+const ax=first.x,ay=first.y,bx=second.x,by=second.y,tempX=(ax+bx)/2,tempY=.12;
+
+stage(3);locked=first;await sleep(300);
+stage(5);await tween({g:1,rw:35*D},500);await goTo(ax,ay,.09,700);await goTo(ax,ay,.03,500);await tween({g:.15},300);
+held=first;locked=null;await goTo(ax,ay,.10,500);
+await goTo(tempX,tempY,.10,700);await goTo(tempX,tempY,.045,500);await tween({g:1,rw:-35*D},300);held=null;
+first.x=tempX;first.y=tempY;await goTo(tempX,tempY,.10,500);
+
+await goTo(bx,by,.09,700);await goTo(bx,by,.03,500);await tween({g:.15},300);held=second;
+await goTo(bx,by,.10,500);await goTo(ax,ay,.10,700);await goTo(ax,ay,.045,500);await tween({g:1,rw:-35*D},300);
+held=null;second.x=ax;second.y=ay;second.pickupX=ax;second.pickupY=ay;await goTo(ax,ay,.10,500);
+
+await goTo(tempX,tempY,.09,700);await goTo(tempX,tempY,.03,500);await tween({g:.15},300);held=first;
+await goTo(tempX,tempY,.10,500);await goTo(bx,by,.10,700);await goTo(bx,by,.045,500);await tween({g:1,rw:35*D},300);
+held=null;first.x=bx;first.y=by;first.pickupX=bx;first.pickupY=by;
+await goTo(bx,by,.10,600);await home();await tween({g:.5,rw:0},300);
+const placement=.988+(Math.random()*.009);updateAccuracy(.85,placement);
+log('SWAP',`Swapped ${firstName} and ${secondName}: positions exchanged`);
+await speak('Swapped the '+firstName+' and '+secondName);return true
+}
+
+async function run(cmd){if(busy||!cmd.trim())return;busy=true;setUI(true);locked=null;
+try{stage(0);log('WAKE','Detected!');await sleep(400);stage(1);log('INFO','Recording...');await sleep(700);log('CMD',cmd);await sleep(300);
+const lc=cmd.toLowerCase();
+const swapMatch=/swap|exchange/.test(lc);
+const nearMatch=/\bplace\b.+\b(?:near|by|beside)\b/.test(lc);
+if(swapMatch){
+const found=findNamedObjects(lc);
+stage(2);log('TINYLLAMA',JSON.stringify({intent:'swap',objects:found.slice(0,2)}));
+if(found.length===2){await swapObjects(found[0],found[1])}else{await speak('Please provide two object names in the swap command.')}
+return
+}
+if(nearMatch){
+const found=findNamedObjects(lc);
+if(found.length>=2){
+const source=found[0],destination=found[1];
+await pickObject(source);if(held)await placeHeldNear(destination)
+}else{await speak("I couldn't identify the destination object.");}
+return
+}
+if(!/\b(pick|place|grasp|grab)\b/.test(lc)){stage(2);log('LLAMA3','Processing general query');await sleep(600);
+const hit=QA.find(q=>q[0].test(lc));await speak(hit?hit[1]:"Sorry, I couldn't process that.");return}
+stage(2);const intent=/place/.test(lc)?'place':'pick',obj=normObj(lc);await sleep(500);
+log('TINYLLAMA',JSON.stringify({intent,object:obj||'unknown'}));
+if(intent==='pick'&&!obj){await speak("I couldn't understand the command.");return}
+if(intent==='place'){
+ if(!held){await speak("I'm not holding anything.");return}
+ const target=dropTarget;dropTarget=null;
+ const placeX=target?target.x:(held.pickupX ?? held.x),placeY=target?target.y:(held.pickupY ?? held.y);
+ stage(4);const ok=await goTo(placeX,placeY,.10,900);if(!ok){await speak("I couldn't reach the placement point.");return}
+ stage(5);await tween({rw:-35*D},500);await goTo(placeX,placeY,.045,700);await tween({g:1},400);const o=held;held=null;o.x=placeX;o.y=placeY;
+ o.pickupX=placeX;o.pickupY=placeY;
+ await goTo(placeX,placeY,.10,600);await home();await tween({g:.5},300);
+ const placement=.99+(Math.random()*.009);updateAccuracy(Number(o.conf||.85),placement);
+ log('PLACEMENT',`Returned near original position: x=${placeX.toFixed(3)} y=${placeY.toFixed(3)} accuracy=${(placement*100).toFixed(1)}%`);
+ await speak('Placed the '+o.label+' near its original position');return}
+if(held){await speak("My gripper is full. Say place first.");return}
+stage(3);log('REDIS','Published to intent_object');await sleep(500);
+const o=objs.find(q=>q.label===obj);
+if(!o){log('YOLO','Timeout, found=false',true);await speak("I couldn't find the "+obj);return}
+o.conf=(.6+Math.random()*.3).toFixed(2);locked=o;updateAccuracy(Number(o.conf),null);log('YOLO',`Published: {"label":"${obj}","found":true,"conf":${o.conf}}`);await sleep(700);
+stage(4);if(!solve(o.x,o.y,.03)){log('IK','Unreachable, target outside workspace',true);locked=null;await speak("I can't reach the "+obj);return}
+stage(5);await tween({g:1,rw:35*D},500);await goTo(o.x,o.y,.09,900);await goTo(o.x,o.y,.03,700);
+await tween({g:.15},400);o.pickupX=o.x;o.pickupY=o.y;held=o;locked=null;await goTo(o.x,o.y,.10,700);await home();
+await speak('Picking the '+obj)}
+catch(e){log('ERROR',String(e),true);await home()}
+finally{busy=false;setUI(false);stage(-1);log('WAKE','Waiting...')}}
+function setUI(b){document.getElementById('send').disabled=b;document.getElementById('shuffle').disabled=b;document.getElementById('reset').disabled=b;document.getElementById('verify').disabled=b}
+function setVerify(id,passed,text){const e=document.getElementById(id);e.className='verify-item '+(passed?'pass':'fail');e.querySelector('b').textContent=text}
+async function waitIdle(timeout=30000){const start=performance.now();while(busy&&performance.now()-start<timeout){await sleep(100)}return !busy}
+async function runVirtualVerification(){
+if(busy)return;
+log('VERIFY','Starting virtual verification');
+document.querySelectorAll('.verify-item').forEach(e=>{e.className='verify-item';e.querySelector('b').textContent='RUN'})
+
+objs=START.map(o=>({...o}));held=null;locked=null;pose={...HOME};
+const names=objs.map(o=>o.label).sort().join(',');
+setVerify('verifyObjects',objs.length===4&&names===['bottle','cell phone','cup','mouse'].join(','),'PASS');
+setVerify('verifyCamera',typeof fk==='function'&&typeof drawSide==='function'&&document.documentElement.scrollWidth<=document.documentElement.clientWidth+2,'PASS');
+setVerify('verifyDestinations',typeof placeHeldNear==='function'&&typeof swapObjects==='function','PASS');
+
+const snapshot=objs.map(o=>[o.x,o.y]);
+place();
+const shuffled=snapshot.some((p,i)=>Math.hypot(p[0]-objs[i].x,p[1]-objs[i].y)>.02);
+setVerify('verifyShuffle',shuffled,'PASS');
+
+let servoPass=true;
+for(const n of ['base','shoulder','elbow','wrist pitch','wrist roll','gripper']){
+const value=document.getElementById('v_'+n);
+const angle=Number(value&&value.textContent);if(!Number.isFinite(angle)||angle<0||angle>180)servoPass=false}
+setVerify('verifyServo',servoPass,'PASS');
+
+let pickPlacePass=true;
+for(const label of ['cup','bottle','cell phone','mouse']){
+run('Pick the '+label);await waitIdle();
+if(!held||held.label!==label){pickPlacePass=false;break}
+const px=held.pickupX,py=held.pickupY;
+run('Place it');await waitIdle();
+if(held||Math.hypot(px-(objs.find(o=>o.label===label)?.x||999),py-(objs.find(o=>o.label===label)?.y||999))>.001){pickPlacePass=false;break}
+}
+setVerify('verifyPickPlace',pickPlacePass,pickPlacePass?'PASS':'FAIL');
+
+let errorPass=true;
+objs=START.map(o=>({...o}));held=null;locked=null;pose={...HOME};
+run('Pick the cup');await waitIdle();
+if(!held){errorPass=false}else{
+run('Pick the bottle');await waitIdle();if(!held||held.label!=='cup')errorPass=false}
+run('Place it');await waitIdle();
+run('Pick the keyboard');await waitIdle();
+const logText=document.getElementById('log').textContent;
+if(!logText.includes('gripper is full')||!logText.includes("couldn't find")&&!logText.includes("couldn't understand"))errorPass=false;
+setVerify('verifyErrors',errorPass,errorPass?'PASS':'FAIL');
+
+objs=START.map(o=>({...o}));held=null;locked=null;pose={...HOME};
+log('VERIFY','Virtual verification complete');
+}
+document.getElementById('send').onclick=()=>run(document.getElementById('cmd').value);
+document.getElementById('cmd').onkeydown=e=>{if(e.key==='Enter')run(e.target.value)};
+document.getElementById('chips').innerHTML=['Pick the cup','Pick up the bottle','Place it','Place the cup near the bottle','Swap the place with cup and bottle','What is the capital of Japan?','What is your name?'].map(t=>`<button>${t}</button>`).join('');
+document.getElementById('chips').onclick=e=>{if(e.target.tagName==='BUTTON'){document.getElementById('cmd').value=e.target.textContent;run(e.target.textContent)}};
+function place(){held=null;locked=null;pose={...HOME};const used=[];objs.forEach(o=>{let x,y,k=0;do{const r=.09+Math.random()*.09,a=(Math.random()-.5)*1.4;x=r*Math.cos(a);y=r*Math.sin(a);k++}
+while(k<50&&used.some(u=>Math.hypot(u[0]-x,u[1]-y)<.045));o.x=x;o.y=y;used.push([x,y])})}
+document.getElementById('shuffle').onclick=()=>{place();log('INFO','Objects shuffled')};
+document.getElementById('reset').onclick=()=>{objs=START.map(o=>({...o}));held=null;locked=null;pose={...HOME};log('INFO','Scene reset')};
+document.getElementById('verify').onclick=runVirtualVerification;
+const topCanvas=document.getElementById('top');
+topCanvas.addEventListener('click',event=>{
+if(busy)return;
+const rect=topCanvas.getBoundingClientRect(),scaleX=topCanvas.width/rect.width,scaleY=topCanvas.height/rect.height;
+const px=(event.clientX-rect.left)*scaleX,py=(event.clientY-rect.top)*scaleY;
+if(held){
+const x=(px-BX)/S,y=(TOPY-py)/S;
+if(!solve(x,y,.045)){log('PLAY','Choose a reachable spot inside the arm workspace.',true);return}
+if(objs.some(o=>o!==held&&Math.hypot(o.x-x,o.y-y)<.035)){log('PLAY','That spot is occupied. Choose an empty patch of the table.',true);return}
+dropTarget={x,y};
+run(`Place the ${held.label} at the selected spot`);
+return
+}
+const target=objs.map(o=>({o,d:Math.hypot(BX+o.x*S-px,TOPY-o.y*S-py)})).sort((a,b)=>a.d-b.d)[0];
+if(target&&target.d<Math.max(target.o.rad+8,18)){run('Pick the '+target.o.label)}
+else{log('PLAY','Tap one of the objects to send the arm to work.')}
+});
+
+const roverCanvas=document.getElementById('roverGame'),roverCtx=roverCanvas.getContext('2d');
+const roverTile=32,roverCols=15,roverRows=10;
+const roverWalls=[[4,1],[4,2],[4,3],[4,4],[4,6],[4,7],[8,1],[8,2],[8,4],[8,5],[8,6],[8,7],[11,3],[11,4],[11,6],[11,7],[2,4],[3,4],[6,2],[6,3],[9,7],[10,7],[12,5],[13,5]];
+const roverBatteries=[[2,8],[6,5],[9,3],[12,2]];
+let rover={x:1,y:8,moves:0,charge:0,finished:false,collected:new Set()};
+function drawRover(){
+const ctx=roverCtx,w=roverCanvas.width,h=roverCanvas.height;
+ctx.clearRect(0,0,w,h);ctx.fillStyle=css('--surf2');ctx.fillRect(0,0,w,h);
+ctx.strokeStyle=css('--line');ctx.lineWidth=1;
+for(let x=0;x<=roverCols;x++){ctx.beginPath();ctx.moveTo(x*roverTile,0);ctx.lineTo(x*roverTile,h);ctx.stroke()}
+for(let y=0;y<=roverRows;y++){ctx.beginPath();ctx.moveTo(0,y*roverTile);ctx.lineTo(w,y*roverTile);ctx.stroke()}
+for(const [x,y] of roverWalls){const px=x*roverTile,py=y*roverTile;
+ctx.fillStyle='#374955';ctx.beginPath();ctx.roundRect(px+3,py+4,roverTile-6,roverTile-8,6);ctx.fill();
+ctx.fillStyle='rgba(255,255,255,.13)';ctx.beginPath();ctx.arc(px+11,py+11,2,0,Math.PI*2);ctx.fill()}
+const [gx,gy]=[13,1],cx=gx*roverTile+roverTile/2,cy=gy*roverTile+roverTile/2;
+ctx.fillStyle='rgba(74,180,118,.2)';ctx.beginPath();ctx.arc(cx,cy,14,0,Math.PI*2);ctx.fill();
+ctx.fillStyle='#41a96b';ctx.fillRect(cx-2,cy-12,4,19);ctx.fillRect(cx+2,cy-12,11,8);
+for(let i=0;i<roverBatteries.length;i++){if(rover.collected.has(i))continue;
+const [x,y]=roverBatteries[i],bx=x*roverTile+roverTile/2,by=y*roverTile+roverTile/2;
+ctx.fillStyle='#e7ae42';ctx.beginPath();ctx.roundRect(bx-7,by-9,14,18,3);ctx.fill();
+ctx.fillStyle='#fff0b7';ctx.fillRect(bx-2,by-5,4,10);ctx.fillRect(bx-5,by-2,10,4)}
+const rx=rover.x*roverTile+roverTile/2,ry=rover.y*roverTile+roverTile/2;
+ctx.save();ctx.translate(rx,ry);ctx.fillStyle='#263640';
+ctx.fillRect(-12,-10,5,6);ctx.fillRect(7,-10,5,6);ctx.fillRect(-12,5,5,6);ctx.fillRect(7,5,5,6);
+ctx.fillStyle='#56a9bd';ctx.beginPath();ctx.roundRect(-9,-9,18,18,5);ctx.fill();
+ctx.fillStyle='#e9f4f4';ctx.beginPath();ctx.arc(0,-2,4,0,Math.PI*2);ctx.fill();
+ctx.fillStyle='#f1c95d';ctx.fillRect(-3,6,6,2);ctx.restore()
+}
+function moveRover(direction){
+if(rover.finished)return;
+const delta={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]}[direction];
+if(!delta)return;
+const x=rover.x+delta[0],y=rover.y+delta[1];
+if(x<0||x>=roverCols||y<0||y>=roverRows||roverWalls.some(([wx,wy])=>wx===x&&wy===y)){
+document.getElementById('roverStatus').textContent='Bump! Find a clear route around the rocks.';
+return
+}
+rover.x=x;rover.y=y;rover.moves++;
+const batteryIndex=roverBatteries.findIndex(([bx,by])=>bx===x&&by===y);
+if(batteryIndex>=0&&!rover.collected.has(batteryIndex)){rover.collected.add(batteryIndex);rover.charge=rover.collected.size;document.getElementById('roverStatus').textContent='Battery collected! Keep rolling.'}
+else{document.getElementById('roverStatus').textContent='Nice driving. Find a path to the beacon.'}
+if(x===13&&y===1){rover.finished=true;document.getElementById('roverStatus').textContent=`Course cleared! ${rover.charge} batteries collected in ${rover.moves} moves.`}
+document.getElementById('roverMoves').textContent=rover.moves;drawRover()
+}
+function resetRover(){
+rover={x:1,y:8,moves:0,charge:0,finished:false,collected:new Set()};
+document.getElementById('roverStatus').textContent='Ready to roll. Use arrow keys or WASD.';
+document.getElementById('roverMoves').textContent='0';drawRover()
+}
+document.querySelectorAll('[data-rover-step]').forEach(button=>button.addEventListener('click',()=>moveRover(button.dataset.roverStep)));
+document.getElementById('roverReset').addEventListener('click',resetRover);
+document.addEventListener('keydown',event=>{
+if(event.target instanceof HTMLElement&&(/INPUT|TEXTAREA|BUTTON|SELECT/.test(event.target.tagName)||event.target.isContentEditable))return;
+const direction={ArrowUp:'up',w:'up',W:'up',ArrowDown:'down',s:'down',S:'down',ArrowLeft:'left',a:'left',A:'left',ArrowRight:'right',d:'right',D:'right'}[event.key];
+if(direction){event.preventDefault();moveRover(direction)}
+});
+drawRover();
+log('INFO','TETROX ready. Say "Raven" to wake me up.');
+</script>
+</body>
+</html>

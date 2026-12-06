@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#eef1f4">
+<meta name="description" content="RaventechBase - portfolio of DHINAGAR S J, AI and Robotics Engineer working in computer vision, autonomous systems, and robotic automation.">
+<title>RaventechBase | DHINAGAR S J - AI & Robotics Engineer</title>
+<style>
+:root {
+  color-scheme: light;
+  --bg: #eef1f4;
+  --surface: #ffffff;
+  --surface-raised: #f8fafc;
+  --line: #c9d1dc;
+  --text: #14213a;
+  --muted: #56637a;
+  --lime: #1f4fd8;
+  --mint: #805d00;
+  --signal: #f2b705;
+  --grid: rgba(20, 33, 58, .07);
+  --mono: "Cascadia Code", "SFMono-Regular", Consolas, monospace;
+  --sans: Inter, "Segoe UI", Arial, sans-serif;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 88px; }
+body {
+  margin: 0;
+  min-width: 320px;
+  background: var(--bg);
+  color: var(--text);
+  font: 16px/1.65 var(--sans);
+}
+a { color: inherit; }
+a:focus-visible { outline: 2px solid var(--lime); outline-offset: 4px; }
+button { font: inherit; }
+.wrap { width: min(1120px, calc(100% - 48px)); margin-inline: auto; }
+.site-header {
+  position: sticky;
+  z-index: 10;
+  top: 0;
+  border-bottom: 1px solid rgba(20, 33, 58, .14);
+  background: rgba(238, 241, 244, .92);
+  backdrop-filter: blur(16px);
+}
+.nav { min-height: 74px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+.brand { display: flex; align-items: center; gap: 10px; text-decoration: none; font-weight: 750; letter-spacing: .03em; white-space: nowrap; }
+.brand-mark { display: grid; width: 35px; height: 35px; place-items: center; border: 1px solid var(--lime); border-radius: 11px; color: var(--lime); font: 700 12px var(--mono); }
+.nav-links { display: flex; align-items: center; gap: 25px; }
+.nav-links a { color: var(--muted); font-size: 13px; text-decoration: none; transition: color .2s; }
+.nav-links a:hover { color: var(--lime); }
+.nav-links .nav-contact { padding: 8px 13px; border: 1px solid var(--line); border-radius: 7px; color: var(--text); }
+.hero { display: grid; width: 100%; min-height: 650px; grid-template-columns: minmax(0, 1.08fr) minmax(0, .92fr); align-items: center; justify-content: center; gap: clamp(35px, 7vw, 88px); padding: 70px max(24px, calc((100% - 1120px) / 2)) 82px; background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px); background-size: 32px 32px; border-bottom: 1px solid var(--line); }
+.eyebrow, .section-kicker { color: var(--lime); font: 11px/1.5 var(--mono); letter-spacing: .13em; text-transform: uppercase; }
+.availability { display: inline-flex; align-items: center; gap: 8px; margin-bottom: 24px; padding: 7px 10px; border: 1px solid var(--line); border-radius: 999px; color: var(--muted); font: 10px var(--mono); letter-spacing: .04em; }
+.availability i { width: 7px; height: 7px; border-radius: 50%; background: var(--lime); box-shadow: 0 0 12px rgba(31, 79, 216, .28); }
+h1, h2, h3, p { margin-top: 0; }
+h1 { max-width: 720px; margin-bottom: 20px; font-size: clamp(43px, 6.2vw, 75px); line-height: 1.02; letter-spacing: -.065em; font-weight: 650; }
+h1 span { color: var(--lime); }
+.hero-copy { max-width: 580px; color: var(--muted); font-size: 17px; }
+.hero-copy strong { color: var(--text); font-weight: 550; }
+.actions { display: flex; flex-wrap: wrap; gap: 11px; margin-top: 30px; }
+.button { display: inline-flex; min-height: 46px; align-items: center; justify-content: center; gap: 9px; padding: 0 16px; border: 1px solid var(--line); border-radius: 7px; color: var(--text); font-size: 13px; font-weight: 650; text-decoration: none; transition: transform .2s, border-color .2s, background .2s; }
+.button:hover { transform: translateY(-2px); border-color: var(--mint); }
+.button.primary { border-color: var(--lime); background: var(--lime); color: #ffffff; }
+.button.primary:hover { border-color: #1946c8; background: #1946c8; }
+.button .arrow { font-size: 17px; line-height: 1; }
+.hero-art { position: relative; min-height: 400px; display: grid; place-items: center; overflow: hidden; border: 1.5px solid var(--text); border-radius: 8px; background: var(--surface); box-shadow: 0 18px 50px rgba(20, 33, 58, .1); }
+.hero-art::before { position: absolute; inset: 0; background: radial-gradient(circle at 54% 46%, rgba(31, 79, 216, .06), transparent 45%); content: ""; }
+.art-label { position: absolute; z-index: 1; top: 17px; left: 18px; color: var(--muted); font: 10px var(--mono); letter-spacing: .08em; }
+.art-coordinates { position: absolute; z-index: 1; right: 18px; top: 17px; color: var(--muted); font: 9px var(--mono); }
+.hero-arm-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: crosshair; touch-action: none; }
+.hero-arm-canvas:focus-visible { outline: 2px solid var(--lime); outline-offset: -5px; border-radius: 18px; }
+.art-instruction { position: absolute; z-index: 1; left: 17px; bottom: 18px; color: var(--muted); font: 9px var(--mono); pointer-events: none; }
+.signal-card { position: absolute; z-index: 2; right: 15px; bottom: 13px; display: flex; align-items: center; gap: 9px; padding: 7px 9px; border: 1px solid var(--line); border-radius: 8px; background: rgba(255, 255, 255, .92); font: 9px var(--mono); }
+.signal-card b { color: var(--lime); font-weight: 500; }
+.signal-card span { color: var(--muted); }
+.section { padding-block: 94px; border-top: 1px solid rgba(20, 33, 58, .14); }
+.section-heading { display: flex; align-items: end; justify-content: space-between; gap: 25px; margin-bottom: 36px; }
+.section-heading h2 { margin: 8px 0 0; font-size: clamp(30px, 4vw, 46px); line-height: 1.1; letter-spacing: -.045em; }
+.section-heading p { max-width: 410px; margin: 0; color: var(--muted); font-size: 14px; }
+.about-grid { display: grid; grid-template-columns: 1.15fr .85fr; gap: 55px; }
+.about-text { max-width: 640px; color: var(--muted); }
+.about-text p:last-child { margin-bottom: 0; }
+.facts { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+.fact { padding: 17px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+.fact strong { display: block; color: var(--lime); font: 25px var(--mono); letter-spacing: -.06em; }
+.fact span { display: block; margin-top: 4px; color: var(--muted); font-size: 11px; }
+.project-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 15px; }
+.project-card { position: relative; display: flex; min-height: 335px; flex-direction: column; padding: 25px; overflow: hidden; border: 1px solid var(--line); border-radius: 12px; background: linear-gradient(145deg, var(--surface), var(--surface-raised)); transition: transform .25s, border-color .25s; }
+.project-card:hover { transform: translateY(-4px); border-color: #8193ae; }
+.project-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.project-index { color: var(--muted); font: 11px var(--mono); }
+.project-kind { padding: 5px 8px; border: 1px solid var(--line); border-radius: 999px; color: var(--mint); font: 9px var(--mono); text-transform: uppercase; }
+.project-card h3 { margin: 34px 0 8px; font-size: 24px; letter-spacing: -.03em; }
+.project-card p { max-width: 480px; margin-bottom: 20px; color: var(--muted); font-size: 13px; }
+.tag-list { display: flex; flex-wrap: wrap; gap: 7px; margin-top: auto; }
+.tag { padding: 5px 8px; border-radius: 5px; background: #e8edf4; color: #33415a; font: 9px var(--mono); }
+.project-link { display: inline-flex; align-items: center; gap: 8px; margin-top: 22px; color: var(--lime); font-size: 12px; font-weight: 650; text-decoration: none; }
+.project-link:hover { color: #1946c8; }
+.skills-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 11px; }
+.skill-group { padding: 17px; border: 1px solid var(--line); border-radius: 9px; background: var(--surface); }
+.skill-group h3 { margin: 0 0 11px; color: var(--mint); font: 10px var(--mono); letter-spacing: .06em; text-transform: uppercase; }
+.skill-group p { margin: 0; color: #33415a; font-size: 12px; line-height: 1.9; }
+.journey { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+.journey-card { padding: 20px; border-left: 2px solid var(--lime); background: var(--surface); }
+.journey-card small { color: var(--lime); font: 10px var(--mono); }
+.journey-card h3 { margin: 7px 0 3px; font-size: 16px; }
+.journey-card p { margin: 0; color: var(--muted); font-size: 12px; }
+.contact-card { display: flex; align-items: center; justify-content: space-between; gap: 25px; padding: clamp(24px, 5vw, 48px); border: 1px solid var(--line); border-radius: 14px; background: radial-gradient(circle at 90% 15%, rgba(242, 183, 5, .12), transparent 22rem), var(--surface); }
+.contact-card h2 { margin: 7px 0 8px; font-size: clamp(28px, 4vw, 42px); letter-spacing: -.045em; }
+.contact-card p { max-width: 540px; margin: 0; color: var(--muted); font-size: 13px; }
+footer { display: flex; justify-content: space-between; gap: 15px; padding-block: 25px 35px; color: var(--muted); font: 10px var(--mono); }
+footer a { color: var(--muted); text-decoration: none; }
+footer a:hover { color: var(--lime); }
+@media (max-width: 820px) {
+  .hero { min-height: 0; grid-template-columns: 1fr; padding-block: 62px; }
+  .hero-art { min-height: 360px; }
+  .about-grid { grid-template-columns: 1fr; gap: 28px; }
+  .skills-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 620px) {
+  .wrap { width: min(100% - 32px, 500px); }
+  .nav { min-height: 66px; align-items: flex-start; flex-direction: column; gap: 9px; padding-block: 12px; }
+  .nav-links { width: 100%; gap: 19px; overflow-x: auto; padding-bottom: 2px; }
+  .nav-links a { flex: 0 0 auto; font-size: 11px; }
+  .nav-links .nav-contact { padding: 3px 8px; }
+  .hero { gap: 32px; padding-block: 51px; }
+  h1 { font-size: clamp(42px, 13vw, 62px); }
+  .hero-copy { font-size: 15px; }
+  .hero-art { min-height: 290px; }
+  .section { padding-block: 66px; }
+  .section-heading { align-items: flex-start; flex-direction: column; gap: 12px; margin-bottom: 25px; }
+  .project-grid, .journey { grid-template-columns: 1fr; }
+  .project-card { min-height: 300px; padding: 21px; }
+  .skills-grid { gap: 8px; }
+  .skill-group { padding: 13px; }
+  .skill-group p { font-size: 11px; }
+  .contact-card { align-items: flex-start; flex-direction: column; }
+  footer { flex-direction: column; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
+</style>
+</head>
+<body>
+<header class="site-header">
+  <nav class="nav wrap" aria-label="Main navigation">
+    <a class="brand" href="#home" aria-label="RaventechBase home"><span class="brand-mark">RB</span><span>RaventechBase</span></a>
+    <div class="nav-links">
+      <a href="#about">About</a>
+      <a href="#projects">Projects</a>
+      <a href="#skills">Skills</a>
+      <a class="nav-contact" href="#contact">Contact</a>
+    </div>
+  </nav>
+</header>
+
+<main>
+  <section class="hero" id="home">
+    <div>
+      <div class="availability"><i aria-hidden="true"></i> AI + ROBOTICS ENGINEER</div>
+      <p class="eyebrow">Building at the edge of software and motion</p>
+      <h1>I make machines <span>see, listen,</span> and move.</h1>
+      <p class="hero-copy">I'm DHINAGAR S J, an AI and Robotics Engineer working across computer vision, autonomous systems, and robotic automation. I turn ideas into machines you can actually interact with.</p>
+      <div class="actions">
+        <a class="button primary" href="#projects">Explore my work <span class="arrow" aria-hidden="true">↘</span></a>
+      </div>
+    </div>
+    <div class="hero-art">
+      <span class="art-label">TETROX / ARM SYSTEM 01</span>
+      <canvas class="hero-arm-canvas" id="heroArmCanvas" role="application" tabindex="0" aria-label="Interactive robotic arm. Move your pointer or use the arrow keys to control the target." aria-describedby="heroArmHelp"></canvas>
+      <span class="art-coordinates" id="artCoordinates">JOINTS / 00° / 00°</span>
+      <span class="art-instruction" id="heroArmHelp">MOVE CURSOR OR FINGER TO GUIDE THE ARM</span>
+      <div class="signal-card"><b>VISION</b><span id="armStatus" aria-live="polite">auto tracking</span></div>
+    </div>
+  </section>
+
+  <section class="section" id="about">
+    <div class="wrap">
+      <div class="section-heading">
+        <div><span class="section-kicker">01 / About</span><h2>Curiosity, with a control loop.</h2></div>
+        <p>From camera input to a real-world action, I enjoy building systems where AI meets hardware.</p>
+      </div>
+      <div class="about-grid">
+        <div class="about-text">
+          <p>I'm a robotics engineer with a B.Tech in Artificial Intelligence and Data Science. My work brings together voice interaction, object detection, embedded systems, and robotic arm automation.</p>
+          <p>I'm especially interested in making autonomous systems more capable and approachable: useful engineering under the hood, thoughtful interactions on the surface.</p>
+        </div>
+        <div class="facts" aria-label="Project highlights">
+          <div class="fact"><strong>~90%</strong><span>object detection accuracy in TETROX</span></div>
+          <div class="fact"><strong>~30%</strong><span>lower response latency with Redis architecture</span></div>
+          <div class="fact"><strong>6 DoF</strong><span>simulated robotic arm control</span></div>
+          <div class="fact"><strong>2025</strong><span>B.Tech graduate, AI and Data Science</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="projects">
+    <div class="wrap">
+      <div class="section-heading">
+        <div><span class="section-kicker">02 / Selected work</span><h2>Robots with a job to do.</h2></div>
+        <p>Projects built around perception, movement, and solving real problems.</p>
+      </div>
+      <div class="project-grid">
+        <article class="project-card">
+          <div class="project-top"><span class="project-index">PROJECT 01</span><span class="project-kind">AI / Robotics</span></div>
+          <h3>TETROX</h3>
+          <p>A multimodal robotic assistant that combines voice commands, gesture recognition, computer vision, and a robotic arm for pick-and-place tasks.</p>
+          <div class="tag-list"><span class="tag">Python</span><span class="tag">YOLOv8</span><span class="tag">OpenCV</span><span class="tag">Raspberry Pi</span><span class="tag">IKPy</span><span class="tag">Redis</span></div>
+          <a class="project-link" href="https://github.com/RaventechBase/Tetrox" target="_blank" rel="noreferrer">View repository <span aria-hidden="true">↗</span></a>
+        </article>
+        <article class="project-card">
+          <div class="project-top"><span class="project-index">PROJECT 02</span><span class="project-kind">Embedded / Robotics</span></div>
+          <h3>Obstacle Avoiding Robot</h3>
+          <p>An autonomous rover that senses obstacles with IR sensors and navigates its environment using a compact embedded control system.</p>
+          <div class="tag-list"><span class="tag">Arduino Nano</span><span class="tag">ESP32</span><span class="tag">IR Sensors</span><span class="tag">Motor Control</span></div>
+          <a class="project-link" href="https://github.com/RaventechBase/obstacle-avoiding-robot" target="_blank" rel="noreferrer">View repository <span aria-hidden="true">↗</span></a>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="skills">
+    <div class="wrap">
+      <div class="section-heading">
+        <div><span class="section-kicker">03 / Toolbox</span><h2>Tools I build with.</h2></div>
+        <p>A practical mix of software, perception, robotics, and physical computing.</p>
+      </div>
+      <div class="skills-grid">
+        <div class="skill-group"><h3>Languages</h3><p>Python<br>C++<br>Bash</p></div>
+        <div class="skill-group"><h3>Robotics + embedded</h3><p>ROS 2<br>IKPy<br>Arduino / ESP32<br>Raspberry Pi</p></div>
+        <div class="skill-group"><h3>AI + vision</h3><p>OpenCV<br>YOLOv8<br>LLaMA<br>Faster-Whisper</p></div>
+        <div class="skill-group"><h3>Build + design</h3><p>Git / GitHub<br>Docker / Linux<br>Fusion 360<br>SolidWorks / AutoCAD</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="journey">
+    <div class="wrap">
+      <div class="section-heading">
+        <div><span class="section-kicker">04 / Background</span><h2>Learning by building.</h2></div>
+        <p>Engineering foundations that keep the prototypes grounded.</p>
+      </div>
+      <div class="journey">
+        <article class="journey-card"><small>2021 - 2025</small><h3>B.Tech, Artificial Intelligence and Data Science</h3><p>Sriram Engineering College, affiliated with Anna University</p></article>
+        <article class="journey-card"><small>FEB 2025</small><h3>CRA Intern, Robotics & Automation</h3><p>MIT Campus - exposure to CNC programming, 3D printing, and lab automation projects</p></article>
+        <article class="journey-card"><small>CERTIFICATION</small><h3>Robotics Foundation I</h3><p>Federica Web Learning - kinematics, dynamics, trajectory planning, and motion simulation</p></article>
+        <article class="journey-card"><small>CERTIFICATION</small><h3>Foundation of AI & ML</h3><p>Edunet Foundation - supervised learning and classification on real-world datasets</p></article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="contact">
+    <div class="wrap">
+      <div class="contact-card">
+        <div><span class="section-kicker">05 / Contact</span><h2>Have a good problem?</h2><p>I'm interested in robotics, computer vision, and autonomous systems. Let's talk about what you're building.</p></div>
+        <div class="actions">
+          <a class="button primary" href="mailto:sjdhinagar7@gmail.com">Email me <span class="arrow" aria-hidden="true">↗</span></a>
+          <a class="button" href="https://github.com/RAVENtechbase" target="_blank" rel="noreferrer">GitHub <span class="arrow" aria-hidden="true">↗</span></a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+<footer class="wrap"><span>RaventechBase / DHINAGAR S J</span><a href="#home">Back to top ↑</a></footer>
+<script>
+const stage = document.querySelector(".hero-art");
+const canvas = document.getElementById("heroArmCanvas");
+const context = canvas.getContext("2d");
+const armStatus = document.getElementById("armStatus");
+const angleReadout = document.getElementById("artCoordinates");
+const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+let width = 0;
+let height = 0;
+let target = { x: 0.72, y: 0.46 };
+let armTarget = { ...target };
+let pointerActive = false;
+
+function color(name) {
+  return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+}
+
+function resizeCanvas() {
+  const bounds = stage.getBoundingClientRect();
+  const pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
+  width = bounds.width;
+  height = bounds.height;
+  canvas.width = Math.round(width * pixelRatio);
+  canvas.height = Math.round(height * pixelRatio);
+  context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+}
+
+function setPointerTarget(event) {
+  const bounds = canvas.getBoundingClientRect();
+  target = {
+    x: Math.max(0.06, Math.min(0.94, (event.clientX - bounds.left) / bounds.width)),
+    y: Math.max(0.08, Math.min(0.76, (event.clientY - bounds.top) / bounds.height))
+  };
+  pointerActive = true;
+  armStatus.textContent = "tracking target";
+}
+
+canvas.addEventListener("pointermove", setPointerTarget);
+canvas.addEventListener("pointerdown", setPointerTarget);
+canvas.addEventListener("pointerleave", () => {
+  pointerActive = false;
+  armStatus.textContent = "auto tracking";
+});
+canvas.addEventListener("keydown", (event) => {
+  const step = event.shiftKey ? 0.08 : 0.035;
+  const move = {
+    ArrowUp: [0, -step], ArrowDown: [0, step],
+    ArrowLeft: [-step, 0], ArrowRight: [step, 0]
+  }[event.key];
+  if (!move) return;
+  event.preventDefault();
+  target = {
+    x: Math.max(0.06, Math.min(0.94, target.x + move[0])),
+    y: Math.max(0.08, Math.min(0.76, target.y + move[1]))
+  };
+  pointerActive = true;
+  armStatus.textContent = "tracking target";
+});
+
+function draw(now) {
+  if (!width || !height) {
+    requestAnimationFrame(draw);
+    return;
+  }
+  if (!pointerActive && !reducedMotion) {
+    const time = now / 1000;
+    target = { x: 0.7 + 0.13 * Math.sin(time * 0.7), y: 0.45 + 0.12 * Math.sin(time * 1.1) };
+  }
+  armTarget.x += (target.x - armTarget.x) * 0.16;
+  armTarget.y += (target.y - armTarget.y) * 0.16;
+
+  const ink = color("--text");
+  const line = color("--line");
+  const lime = color("--lime");
+  const mint = color("--mint");
+  const baseX = width * 0.28;
+  const baseY = height * 0.78;
+  const linkOne = Math.min(width * 0.36, height * 0.57);
+  const linkTwo = Math.min(width * 0.32, height * 0.51);
+  const pointerX = armTarget.x * width;
+  const pointerY = armTarget.y * height;
+  const deltaX = pointerX - baseX;
+  const deltaY = pointerY - baseY;
+  const rawDistance = Math.hypot(deltaX, deltaY);
+  const minReach = Math.abs(linkOne - linkTwo) + 1;
+  const maxReach = linkOne + linkTwo - 1;
+  const distance = Math.min(Math.max(rawDistance, minReach), maxReach);
+  const direction = Math.atan2(deltaY, deltaX);
+
+  // Solve the two-link arm while keeping the target inside its reachable workspace.
+  const elbowOffset = Math.acos(Math.max(-1, Math.min(1,
+    (linkOne * linkOne + distance * distance - linkTwo * linkTwo) / (2 * linkOne * distance)
+  )));
+  const shoulderAngle = direction - elbowOffset;
+  const elbowX = baseX + linkOne * Math.cos(shoulderAngle);
+  const elbowY = baseY + linkOne * Math.sin(shoulderAngle);
+  const handX = baseX + distance * Math.cos(direction);
+  const handY = baseY + distance * Math.sin(direction);
+  const wristAngle = Math.atan2(handY - elbowY, handX - elbowX);
+  const floorY = Math.min(height - 35, baseY + 25);
+
+  context.clearRect(0, 0, width, height);
+  context.save();
+  context.strokeStyle = line;
+  context.globalAlpha = 0.35;
+  context.lineWidth = 1;
+  for (let x = 20; x < width; x += 32) {
+    context.beginPath(); context.moveTo(x, 35); context.lineTo(x, floorY); context.stroke();
+  }
+  for (let y = 40; y < floorY; y += 32) {
+    context.beginPath(); context.moveTo(20, y); context.lineTo(width - 20, y); context.stroke();
+  }
+  context.restore();
+
+  context.strokeStyle = line;
+  context.lineWidth = 2;
+  context.beginPath(); context.moveTo(22, floorY); context.lineTo(width - 22, floorY); context.stroke();
+
+  context.fillStyle = "#263832";
+  context.strokeStyle = lime;
+  context.lineWidth = 2;
+  context.beginPath();
+  context.moveTo(baseX - 30, baseY + 5);
+  context.lineTo(baseX - 22, baseY - 17);
+  context.lineTo(baseX + 22, baseY - 17);
+  context.lineTo(baseX + 30, baseY + 5);
+  context.closePath();
+  context.fill(); context.stroke();
+  context.fillRect(baseX - 39, baseY + 5, 78, 13);
+
+  context.fillStyle = lime;
+  context.globalAlpha = 0.2;
+  context.beginPath(); context.arc(pointerX, pointerY, 29, 0, Math.PI * 2); context.fill();
+  context.globalAlpha = 1;
+  context.strokeStyle = mint;
+  context.lineWidth = 1.5;
+  context.strokeRect(pointerX - 22, pointerY - 22, 44, 44);
+  context.fillStyle = lime;
+  context.fillRect(pointerX - 7, pointerY - 7, 14, 14);
+  context.strokeStyle = mint;
+  context.lineWidth = 2;
+  context.beginPath();
+  context.moveTo(pointerX - 13, pointerY); context.lineTo(pointerX + 13, pointerY);
+  context.moveTo(pointerX, pointerY - 13); context.lineTo(pointerX, pointerY + 13);
+  context.stroke();
+
+  context.lineCap = "round";
+  context.lineJoin = "round";
+  context.strokeStyle = "#263832";
+  context.lineWidth = 21;
+  context.beginPath(); context.moveTo(baseX, baseY); context.lineTo(elbowX, elbowY); context.stroke();
+  context.lineWidth = 15;
+  context.beginPath(); context.moveTo(elbowX, elbowY); context.lineTo(handX, handY); context.stroke();
+  context.strokeStyle = lime;
+  context.lineWidth = 9;
+  context.beginPath(); context.moveTo(baseX, baseY); context.lineTo(elbowX, elbowY); context.stroke();
+  context.strokeStyle = mint;
+  context.lineWidth = 6;
+  context.beginPath(); context.moveTo(elbowX, elbowY); context.lineTo(handX, handY); context.stroke();
+
+  [[baseX, baseY, 11, lime], [elbowX, elbowY, 9, mint], [handX, handY, 7, lime]].forEach(([x, y, radius, accent]) => {
+    context.fillStyle = ink;
+    context.beginPath(); context.arc(x, y, radius, 0, Math.PI * 2); context.fill();
+    context.strokeStyle = accent;
+    context.lineWidth = 3;
+    context.stroke();
+  });
+
+  context.save();
+  context.translate(handX, handY);
+  context.rotate(wristAngle);
+  context.strokeStyle = mint;
+  context.lineWidth = 3;
+  context.beginPath();
+  context.moveTo(-4, 0); context.lineTo(-9, 12);
+  context.moveTo(4, 0); context.lineTo(9, 12);
+  context.stroke();
+  context.restore();
+
+  const shoulderDegrees = Math.round(-shoulderAngle * 180 / Math.PI);
+  const elbowDegrees = Math.round((wristAngle - shoulderAngle) * 180 / Math.PI);
+  angleReadout.textContent = `JOINTS / ${shoulderDegrees}° / ${elbowDegrees}°`;
+  requestAnimationFrame(draw);
+}
+
+resizeCanvas();
+window.addEventListener("resize", resizeCanvas);
+requestAnimationFrame(draw);
+</script>
+</body>
+</html>
